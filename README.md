@@ -1,5 +1,7 @@
 # Once Mail
 
+[![Docker Build](https://github.com/xpnas/once-mail/actions/workflows/docker.yml/badge.svg)](https://github.com/xpnas/once-mail/actions/workflows/docker.yml)
+
 一次性临时邮箱服务，基于 Go 语言开发。用户无需注册即可获取临时邮箱地址，通过 WebSocket 实时接收邮件。
 
 ## 功能特性
@@ -31,9 +33,56 @@ go build -o once-mail ./cmd/server
 
 ### Docker 部署
 
+Docker 镜像通过 GitHub Actions 自动构建并发布到 GitHub Container Registry：
+
+```
+ghcr.io/xpnas/once-mail
+```
+
+**使用预构建镜像运行：**
+
+```bash
+docker run -d \
+  --name once-mail \
+  -p 25:25 \
+  -p 3000:3000 \
+  -v $(pwd)/config.json:/app/config.json \
+  ghcr.io/xpnas/once-mail:master
+```
+
+**从源码构建运行：**
+
 ```bash
 docker build -t once-mail .
-docker run -p 25:25 -p 3000:3000 -v $(pwd)/config.json:/app/config.json once-mail
+docker run -d \
+  --name once-mail \
+  -p 25:25 \
+  -p 3000:3000 \
+  -v $(pwd)/config.json:/app/config.json \
+  once-mail
+```
+
+### Docker Compose 部署
+
+创建 `docker-compose.yml`：
+
+```yaml
+services:
+  once-mail:
+    image: ghcr.io/xpnas/once-mail:master
+    container_name: once-mail
+    restart: unless-stopped
+    ports:
+      - "25:25"
+      - "3000:3000"
+    volumes:
+      - ./config.json:/app/config.json
+```
+
+启动服务：
+
+```bash
+docker compose up -d
 ```
 
 ## 配置说明
