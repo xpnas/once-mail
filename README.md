@@ -1,0 +1,90 @@
+# Once Mail
+
+一次性临时邮箱服务，基于 Go 语言开发。用户无需注册即可获取临时邮箱地址，通过 WebSocket 实时接收邮件。
+
+## 功能特性
+
+- **实时邮件推送** — 通过 WebSocket 即时接收邮件，无需刷新页面
+- **内置 SMTP 服务器** — 直接接收邮件，无需依赖第三方邮件服务
+- **临时邮箱地址** — 自动生成随机地址，也支持自定义前缀
+- **HTML 邮件渲染** — 同时支持 HTML 和纯文本邮件内容展示
+- **关键词黑名单** — 可配置保留邮箱前缀（如 admin、postmaster 等）
+- **轻量部署** — 单二进制文件 + 静态前端，支持 Docker 一键部署
+
+## 快速开始
+
+### 环境要求
+
+- Go 1.22+
+
+### 本地运行
+
+```bash
+go mod download
+go build -o once-mail ./cmd/server
+./once-mail -config config.json
+```
+
+服务启动后：
+- HTTP 服务：http://localhost:3000
+- SMTP 服务：端口 25
+
+### Docker 部署
+
+```bash
+docker build -t once-mail .
+docker run -p 25:25 -p 3000:3000 -v $(pwd)/config.json:/app/config.json once-mail
+```
+
+## 配置说明
+
+编辑 `config.json`：
+
+```json
+{
+  "mailin": {
+    "host": "0.0.0.0",
+    "port": 25
+  },
+  "httpPort": 3000,
+  "domain": "your-domain.com",
+  "keywordBlackList": ["admin", "postmaster", "system", "webmaster"]
+}
+```
+
+| 字段 | 说明 | 默认值 |
+|------|------|--------|
+| `mailin.host` | SMTP 监听地址 | `0.0.0.0` |
+| `mailin.port` | SMTP 监听端口 | `25` |
+| `httpPort` | HTTP 服务端口 | `3000` |
+| `domain` | 邮箱域名 | `localhost` |
+| `keywordBlackList` | 保留邮箱前缀列表 | 见 config.json |
+
+## 项目结构
+
+```
+cmd/server/         程序入口
+internal/
+  config/           配置加载
+  handler/          HTTP 路由与中间件
+  hub/              WebSocket 连接管理与邮件路由
+  smtpd/            SMTP 服务器与邮件解析
+public/             前端静态文件
+test/
+  e2e/              端到端测试
+  bench/            性能基准测试
+```
+
+## 测试
+
+```bash
+# 端到端测试（需先启动服务）
+cd test/e2e && go run main.go
+
+# 性能测试
+cd test/bench && go run main.go all
+```
+
+## 许可证
+
+[GPL-2.0](LICENSE)

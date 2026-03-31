@@ -1,0 +1,9 @@
+{
+  "mailin": {
+    "host": "0.0.0.0",
+    "port": 25
+  },
+  "httpPort": 3000,
+  "domain": "disposable.dhc-app.com",
+  "keywordBlackList": ["admin", "postmaster", "system", "webmaster", "administrator", "hostmaster", "service", "server", "root"]
+}
