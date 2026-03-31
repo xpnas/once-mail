@@ -12,6 +12,7 @@
 - **HTML 邮件渲染** — 同时支持 HTML 和纯文本邮件内容展示
 - **关键词黑名单** — 可配置保留邮箱前缀（如 admin、postmaster 等）
 - **轻量部署** — 单二进制文件 + 静态前端，支持 Docker 一键部署
+- **前端可定制** — 支持挂载自定义静态资源替换默认 Web 页面
 
 ## 快速开始
 
@@ -50,6 +51,22 @@ docker run -d \
   ghcr.io/xpnas/once-mail:master
 ```
 
+**自定义 Web 页面：**
+
+将自定义的前端静态资源目录挂载到容器内的 `/app/public`，即可替换默认页面：
+
+```bash
+docker run -d \
+  --name once-mail \
+  -p 25:25 \
+  -p 3000:3000 \
+  -v $(pwd)/config.json:/app/config.json \
+  -v $(pwd)/my-public:/app/public \
+  ghcr.io/xpnas/once-mail:master
+```
+
+> 自定义目录中至少需要包含 `index.html`，完整结构可参考项目 `public/` 目录。
+
 **从源码构建运行：**
 
 ```bash
@@ -77,6 +94,8 @@ services:
       - "3000:3000"
     volumes:
       - ./config.json:/app/config.json
+      # 可选：挂载自定义前端资源
+      # - ./my-public:/app/public
 ```
 
 启动服务：
@@ -97,6 +116,7 @@ docker compose up -d
   },
   "httpPort": 3000,
   "domain": "your-domain.com",
+  "publicDir": "public",
   "keywordBlackList": ["admin", "postmaster", "system", "webmaster"]
 }
 ```
@@ -107,7 +127,10 @@ docker compose up -d
 | `mailin.port` | SMTP 监听端口 | `25` |
 | `httpPort` | HTTP 服务端口 | `3000` |
 | `domain` | 邮箱域名 | `localhost` |
+| `publicDir` | 静态资源目录路径 | `public` |
 | `keywordBlackList` | 保留邮箱前缀列表 | 见 config.json |
+
+> 也可通过环境变量 `PUBLIC_DIR` 覆盖静态资源目录路径。
 
 ## 项目结构
 

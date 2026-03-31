@@ -19,4 +19,5 @@ COPY config.json .
 
 EXPOSE 25
 EXPOSE 3000
+VOLUME ["/app/public"]
 CMD ["./once-mail", "-config", "config.json"]

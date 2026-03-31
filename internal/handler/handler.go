@@ -72,8 +72,8 @@ func cacheMiddleware(next http.Handler) http.Handler {
 }
 
 // Setup configures HTTP routes and returns the handler.
-func Setup(h *hub.Hub) http.Handler {
-	staticHandler := gzipMiddleware(cacheMiddleware(http.FileServer(http.Dir("public"))))
+func Setup(h *hub.Hub, publicDir string) http.Handler {
+	staticHandler := gzipMiddleware(cacheMiddleware(http.FileServer(http.Dir(publicDir))))
 
 	mux := http.NewServeMux()
 

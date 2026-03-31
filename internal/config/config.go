@@ -12,6 +12,7 @@ type Config struct {
 	SMTPPort         int      `json:"smtpPort"`
 	HTTPPort         int      `json:"httpPort"`
 	Domain           string   `json:"domain"`
+	PublicDir        string   `json:"publicDir"`
 	KeywordBlackList []string `json:"keywordBlackList"`
 	lowerBlackList   []string
 }
@@ -21,6 +22,7 @@ var defaultConfig = Config{
 	SMTPPort:         25,
 	HTTPPort:         3000,
 	Domain:           "localhost",
+	PublicDir:        "public",
 	KeywordBlackList: []string{"admin", "postmaster", "system", "webmaster", "administrator", "hostmaster", "service", "server", "root"},
 }
 
@@ -101,12 +103,21 @@ func Load(path string) Config {
 			cfg.Domain = s
 		}
 	}
+	if v, ok := raw["publicDir"]; ok {
+		var s string
+		if json.Unmarshal(v, &s) == nil && s != "" {
+			cfg.PublicDir = s
+		}
+	}
 
 	if v := os.Getenv("SMTP_HOST"); v != "" {
 		cfg.SMTPHost = v
 	}
 	if v := os.Getenv("DOMAIN"); v != "" {
 		cfg.Domain = v
+	}
+	if v := os.Getenv("PUBLIC_DIR"); v != "" {
+		cfg.PublicDir = v
 	}
 	if v := os.Getenv("PORT"); v != "" {
 		var p int

@@ -33,7 +33,7 @@ func main() {
 	}
 
 	// Start HTTP server
-	mux := handler.Setup(h)
+	mux := handler.Setup(h, cfg.PublicDir)
 	addr := fmt.Sprintf(":%d", cfg.HTTPPort)
 	srv := &http.Server{
 		Addr:         addr,
